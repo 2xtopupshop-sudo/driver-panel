@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Driver Panel</title>
+<meta name="claude:search" content="A dark dashboard-style phone panel design with device cards, a driver dropdown, glowing buttons and a terminal box. It is a visual demo and runs nothing.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#0b0f17;--card:#121825;--in:#0e131e;--line:#242d3d;--tx:#eef3fa;--mut:#8593a8;--cy:#38c6f4;--gr:#17c587;--red:#ef4b4b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark}}
+*{box-sizing:inherit;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif;padding:14px}
+main{max-width:440px;margin:auto;display:grid;gap:14px}
+h1{font-size:1.35rem}h2{font-size:1.05rem}small{display:block;color:var(--mut)}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:12px;min-width:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:var(--in);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-wrap:anywhere;min-width:0}
+.tag{border:1px solid;border-radius:30px;padding:5px 10px;font-size:.75rem;font-weight:700;color:var(--gr)}
+button,select{font:700 .95rem system-ui,sans-serif;border-radius:12px;padding:15px 8px;border:1px solid var(--line);color:var(--tx);transition:transform .15s}
+button:active{transform:scale(.95)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--cy)}
+.blue{background:linear-gradient(90deg,#00b4d8,#0077b6);border:0}
+.link{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:700;border-radius:12px;padding:15px 8px}.tg{background:#0786c9}.wa{background:#128c4a}
+.warn{background:#2a1418;border-color:var(--red);color:var(--red)}
+select{width:100%;background:var(--in);padding-left:12px;font-family:monospace}
+#log{background:#070a10;border-radius:10px;padding:12px;min-height:130px;font:.8rem/1.7 monospace;color:var(--cy);overflow-wrap:anywhere;white-space:pre-wrap}
+#clr{padding:7px 14px;background:#2a1418;color:var(--red)}
+.dot{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:#2cff9a;box-shadow:0 0 10px 3px #2cff9a;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.25;box-shadow:none}}@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>DRIVER LOADER PRO</h1><small>Design demo v1.0</small></header>
+<div class="two"><a class="link tg" href="https://t.me/mobile_root_service" target="_blank" rel="noopener">➤ Telegram</a><a class="link wa" href="https://wa.me/8801635768073" target="_blank" rel="noopener">✆ WhatsApp Support</a></div>
+<section>
+<div class="row"><h2>System Telemetry</h2><span class="tag"><i class="dot"></i>ACTIVE</span></div>
+<div class="two"><div class="box"><b id="model">Unknown</b><small>Phone model</small></div><div class="box"><b id="ver">Unknown</b><small>OS version</small></div></div>
+<div class="box"><small>KERNEL RELEASE</small><b style="color:var(--cy)">Not visible from web</b></div>
+</section>
+<section>
+<h2>Driver Deployment</h2>
+<div class="two"><button class="blue" data-m="Run Driver">⚡ RUN DRIVER</button><button class="warn" data-m="Fix Y/N Error">▲ FIX Y/N ERROR</button></div>
+</section>
+<section>
+<div class="row"><h2>🔴🟡🟢 Terminal</h2><button id="clr">CLEAR</button></div>
+<div id="log" aria-live="polite">[*] Demo terminal ready. Nothing runs on your phone.
+</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),ua=navigator.userAgent,log=$('log');
+const a=ua.match(/Android ([\d.]+)/);if(a)$('ver').textContent='Android '+a[1];
+if(navigator.userAgentData)navigator.userAgentData.getHighEntropyValues(['model','platformVersion']).then(d=>{if(d.model)$('model').textContent=d.model;if(a&&d.platformVersion)$('ver').textContent='Android '+d.platformVersion.split('.')[0]}).catch(()=>{});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>log.textContent+='[*] '+b.dataset.m+' pressed (demo only)\n');
+$('clr').onclick=()=>log.textContent='';
+</script>
+</body>
+</html>
