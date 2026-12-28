@@ -157,9 +157,20 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun loadDriver(): String {
             val kernel = getKernelRelease()
-            val match = listOf("6.12", "6.6", "6.1", "5.15", "5.10")
-                .firstOrNull { kernel.startsWith(it) }
-                ?: return errorJson("No bundled script matches kernel $kernel")
+            val exactMatches = mapOf(
+                "5.10.252-dirty" to "5.10",
+                "5.15.202-android13-5.15.202_r00-dirty" to "5.15",
+                "6.1.166-dirty" to "6.1",
+                "6.6.127-4k-g46a034eca005-dirty" to "6.6",
+                "6.12.76-4k-gae4e2f4f997e-dirty" to "6.12"
+            )
+            val match = exactMatches[kernel]
+                ?: return errorJson("Exact kernel mismatch: $kernel. Driver not loaded.")
+
+            val root = runSuCommand("id", 5000)
+            if (root.exitCode != 0) {
+                return errorJson("Root shell unavailable. Grant root access in Magisk/MT Manager and try again.")
+            }
 
             val assetName = "drivers/$match.ko.sh"
             val script = File(context.cacheDir, "$match.ko.sh")
