@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<title>2X DRIVER</title>
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#0b0f17;--card:#121825;--in:#0e131e;--line:#242d3d;--tx:#eef3fa;--mut:#8593a8;--cy:#38c6f4;--red:#ef4b4b}
+*{box-sizing:inherit;margin:0}
+body{min-height:100vh;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+main{max-width:440px;margin:auto;display:grid;gap:14px}
+h1{font-size:1.35rem}h2{font-size:1.05rem}small{display:block;color:var(--mut);margin-top:3px}
+header{display:flex;align-items:center;gap:13px;padding:3px 1px}
+.logo{width:58px;height:58px;object-fit:cover;border-radius:14px;background:#fff;border:1px solid var(--line)}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:12px;min-width:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:var(--in);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-wrap:anywhere;min-width:0}
+.tag{border:1px solid var(--cy);border-radius:30px;padding:5px 10px;font-size:.75rem;font-weight:700;color:var(--cy)}
+button{font:700 .88rem system-ui,sans-serif;border-radius:12px;padding:15px 8px;border:1px solid var(--line);color:var(--tx);transition:transform .15s}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--cy)}
+.blue{background:linear-gradient(90deg,#00b4d8,#0077b6);border:0}
+.secondary{background:var(--in)}
+.note{line-height:1.5;color:var(--mut)}
+#log{background:#070a10;border-radius:10px;padding:12px;min-height:118px;font:.8rem/1.7 monospace;color:var(--cy);overflow-wrap:anywhere;white-space:pre-wrap}
+#clear{padding:7px 14px;background:#2a1418;color:var(--red)}
+.dot{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--cy)}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<img class="logo" src="/assets/brand.jpg" alt="2X DRIVER logo">
+<div><h1>2X DRIVER</h1><small>Safe demo · No system changes</small></div>
+</header>
+<section>
+<div class="row"><h2>Device Overview</h2><span class="tag"><i class="dot"></i>DEMO</span></div>
+<div class="two">
+<div class="box"><b>Android</b><small>App environment</small></div>
+<div class="box"><b id="ver">Unknown</b><small>Android version</small></div>
+</div>
+<div class="box"><small>DRIVER ACCESS</small><b style="color:var(--cy)">Disabled in this demo</b></div>
+</section>
+<section>
+<h2>Demo Actions</h2>
+<div class="two">
+<button class="blue" data-message="Preview action">◉ PREVIEW</button>
+<button class="secondary" data-message="Demo status">✓ CHECK STATUS</button>
+</div>
+<p class="note">These buttons only show demo messages. The app does not request root access or load drivers.</p>
+</section>
+<section>
+<div class="row"><h2>Terminal</h2><button id="clear">CLEAR</button></div>
+<div id="log" aria-live="polite">[*] 2X DRIVER demo ready.
+[*] No driver operations are available.</div>
+</section>
+</main>
+<script>
+const log=document.getElementById('log');
+const androidVersion=navigator.userAgent.match(/Android ([\d.]+)/);
+if(androidVersion)document.getElementById('ver').textContent='Android '+androidVersion[1];
+document.querySelectorAll('[data-message]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    log.textContent+='\\n[*] '+button.dataset.message+' (demo only; no driver loaded)';
+  });
+});
+document.getElementById('clear').addEventListener('click',()=>{log.textContent=''});
+</script>
+</body>
+</html>
