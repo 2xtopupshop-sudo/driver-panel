@@ -1,8 +1,8 @@
 # 2X DRIVER
 
-An Android demo UI based on the supplied `load-driver.html` design.
+An Android device utility UI based on the supplied `load-driver.html` design.
 
-This app does not load kernel drivers, execute shell commands, request root access, or request Android permissions. Its buttons only update the on-screen demo terminal.
+This app requests normal Android runtime permissions, reports basic device information, and checks whether common root indicators are present. It does not execute shell commands, load kernel drivers, or request root privileges.
 
 ## Build
 

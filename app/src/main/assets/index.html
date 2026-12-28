@@ -45,29 +45,55 @@ button:focus-visible{outline:3px solid var(--cy)}
 <div class="box"><small>DRIVER ACCESS</small><b style="color:var(--cy)">Disabled in this demo</b></div>
 </section>
 <section>
-<h2>Demo Actions</h2>
+<h2>Device Permissions</h2>
+<button class="blue" id="request-permissions">◉ REQUEST DEVICE & MEDIA PERMISSIONS</button>
+<div id="permission-status" class="box note">Loading permission status...</div>
+</section>
+<section>
+<h2>Device</h2>
 <div class="two">
-<button class="blue" data-message="Preview action">◉ PREVIEW</button>
-<button class="secondary" data-message="Demo status">✓ CHECK STATUS</button>
+<div class="box"><b id="manufacturer">Unknown</b><small>Manufacturer</small></div>
+<div class="box"><b id="model">Unknown</b><small>Model</small></div>
 </div>
-<p class="note">These buttons only show demo messages. The app does not request root access or load drivers.</p>
+<div class="two">
+<div class="box"><b id="android">Unknown</b><small>Android</small></div>
+<div class="box"><b id="sdk">Unknown</b><small>SDK level</small></div>
+</div>
+<div class="box"><small>ROOT STATE</small><b id="root-state" style="color:var(--cy)">Checking...</b></div>
 </section>
 <section>
 <div class="row"><h2>Terminal</h2><button id="clear">CLEAR</button></div>
-<div id="log" aria-live="polite">[*] 2X DRIVER demo ready.
-[*] No driver operations are available.</div>
+<div id="log" aria-live="polite">[*] 2X DRIVER ready.
+[*] Waiting for permission status.</div>
 </section>
 </main>
 <script>
 const log=document.getElementById('log');
-const androidVersion=navigator.userAgent.match(/Android ([\d.]+)/);
-if(androidVersion)document.getElementById('ver').textContent='Android '+androidVersion[1];
-document.querySelectorAll('[data-message]').forEach(button=>{
-  button.addEventListener('click',()=>{
-    log.textContent+='\\n[*] '+button.dataset.message+' (demo only; no driver loaded)';
-  });
+function updatePermissionStatus(json){
+  const status=JSON.parse(json);
+  const entries=Object.entries(status);
+  const granted=entries.filter(([,value])=>value).length;
+  document.getElementById('permission-status').textContent=
+    granted+' of '+entries.length+' available permissions granted';
+  log.textContent='[*] Permission check complete: '+granted+'/'+entries.length+' granted';
+}
+function refresh(){
+  if(!window.AndroidBridge)return;
+  updatePermissionStatus(AndroidBridge.getPermissionStatus());
+  const device=JSON.parse(AndroidBridge.getDeviceInfo());
+  document.getElementById('manufacturer').textContent=device.manufacturer;
+  document.getElementById('model').textContent=device.model;
+  document.getElementById('android').textContent='Android '+device.android;
+  document.getElementById('sdk').textContent=device.sdk;
+  document.getElementById('root-state').textContent=device.rooted?'Root indicators found':'No root indicators found';
+}
+document.getElementById('request-permissions').addEventListener('click',()=>{
+  if(window.AndroidBridge)AndroidBridge.requestAllPermissions();
 });
 document.getElementById('clear').addEventListener('click',()=>{log.textContent=''});
+window.updatePermissionStatus=updatePermissionStatus;
+window.addEventListener('DOMContentLoaded',refresh);
+refresh();
 </script>
 </body>
 </html>
