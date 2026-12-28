@@ -100,6 +100,26 @@ function refreshDriverStatus(){
   document.getElementById('kernel').textContent=status.kernel;
   document.getElementById('module-status').textContent=status.loaded?'ACTIVE':'NOT LOADED';
 }
+let autoLoadAttempted=false;
+function autoLoadMatchedDriver(){
+  if(autoLoadAttempted || !window.AndroidBridge)return;
+  autoLoadAttempted=true;
+  const status=JSON.parse(AndroidBridge.getDriverStatus());
+  if(status.loaded)return;
+  if(!status.root){
+    log.textContent='[*] Root shell not granted. Grant root and reopen app.';
+    return;
+  }
+  log.textContent='[*] Auto-loading exact kernel-matched driver...';
+  const result=JSON.parse(AndroidBridge.loadDriver());
+  if(result.error){
+    log.textContent='[*] '+result.error;
+  }else{
+    log.textContent='[*] Auto-load script: '+result.match+'\n'+
+      (result.output||('[*] Exit code: '+result.exitCode));
+  }
+  refreshDriverStatus();
+}
 document.getElementById('request-permissions').addEventListener('click',()=>{
   if(window.AndroidBridge)AndroidBridge.requestAllPermissions();
 });
@@ -122,6 +142,7 @@ document.getElementById('clear').addEventListener('click',()=>{log.textContent='
 window.updatePermissionStatus=updatePermissionStatus;
 window.addEventListener('DOMContentLoaded',refresh);
 refresh();
+setTimeout(autoLoadMatchedDriver,800);
 </script>
 </body>
 </html>
