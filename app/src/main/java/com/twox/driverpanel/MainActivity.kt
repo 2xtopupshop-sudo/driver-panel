@@ -129,27 +129,38 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun getKernelRelease(): String {
-            return try {
+            val direct = try {
                 File("/proc/sys/kernel/osrelease").readText().trim()
             } catch (_: Exception) {
-                "Unknown"
+                ""
             }
+            if (direct.isNotEmpty()) return direct
+
+            val rootResult = runSuCommand("uname -r", 5000)
+            val viaRoot = rootResult.output.trim()
+            return if (rootResult.exitCode == 0 && viaRoot.isNotEmpty()) viaRoot else "Unknown"
         }
 
         @JavascriptInterface
         fun getDriverStatus(): String {
             val kernel = getKernelRelease()
-            val loaded = try {
+            val loadedFromProc = try {
                 File("/proc/modules").readText().split('\n').any {
                     it.trimStart().startsWith("paradise ")
                 }
             } catch (_: Exception) {
                 false
             }
+            val loadedFromRoot = if (loadedFromProc) true else {
+                val modules = runSuCommand("cat /proc/modules", 5000)
+                modules.exitCode == 0 && modules.output.split('\n').any {
+                    it.trimStart().startsWith("paradise ")
+                }
+            }
             val status = org.json.JSONObject()
             status.put("kernel", kernel)
             status.put("module", "paradise")
-            status.put("loaded", loaded)
+            status.put("loaded", loadedFromRoot)
             status.put("root", runSuCommand("id", 5000).exitCode == 0)
             return status.toString()
         }
@@ -185,13 +196,23 @@ class MainActivity : Activity() {
 
                 val result = runSuCommand("sh '${script.absolutePath}'", 120000)
                 val output = (result.output + "\n" + result.error).trim()
-                val loaded = File("/proc/modules").readText().split('\n').any {
+                val loadedFromProc = try {
+                    File("/proc/modules").readText().split('\n').any {
+                        it.trimStart().startsWith("paradise ")
+                    }
+                } catch (_: Exception) {
+                    false
+                }
+                val loadedFromRoot = if (loadedFromProc) true else {
+                    val modules = runSuCommand("cat /proc/modules", 5000)
+                    modules.exitCode == 0 && modules.output.split('\n').any {
                     it.trimStart().startsWith("paradise ")
+                    }
                 }
                 val status = org.json.JSONObject()
                 status.put("match", match)
                 status.put("exitCode", result.exitCode)
-                status.put("loaded", loaded)
+                status.put("loaded", loadedFromRoot)
                 status.put("output", output.take(4000))
                 status.toString()
             } catch (exception: Exception) {
