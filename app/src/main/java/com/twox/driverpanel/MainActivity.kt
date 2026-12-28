@@ -14,6 +14,8 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
 
+private data class CommandResult(val exitCode: Int, val output: String, val error: String)
+
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var pendingPermissionResult: String = "{}"
@@ -209,8 +211,6 @@ class MainActivity : Activity() {
                 CommandResult(-1, "", exception.message ?: "Root shell unavailable")
             }
         }
-
-        private data class CommandResult(val exitCode: Int, val output: String, val error: String)
 
         private fun isLikelyRooted(): Boolean {
             val paths = listOf(
