@@ -2,12 +2,9 @@ package com.twox.driverpanel
 
 import android.app.Activity
 import android.os.Bundle
-import android.view.View
-import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
-import androidx.webkit.WebViewAssetLoader
-import androidx.webkit.WebViewClientCompat
+import android.webkit.WebViewClient
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -24,30 +21,13 @@ class MainActivity : Activity() {
             isVerticalScrollBarEnabled = false
         }
 
-        val assetLoader = WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
-            .build()
-
-        webView.webViewClient = object : WebViewClientCompat() {
-            override fun shouldInterceptRequest(
-                view: WebView,
-                request: WebResourceRequest
-            ) = assetLoader.shouldInterceptRequest(request.url)
-
-            override fun shouldOverrideUrlLoading(
-                view: WebView,
-                request: WebResourceRequest
-            ): Boolean {
-                val uri = request.url
-                return uri.scheme != "https" || uri.host != "appassets.androidplatform.net"
-            }
-        }
+        webView.webViewClient = WebViewClient()
 
         window.statusBarColor = android.graphics.Color.rgb(11, 15, 23)
         window.navigationBarColor = android.graphics.Color.rgb(11, 15, 23)
         window.decorView.systemUiVisibility = 0
         setContentView(webView)
-        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+        webView.loadUrl("file:///android_asset/index.html")
     }
 
     override fun onDestroy() {
