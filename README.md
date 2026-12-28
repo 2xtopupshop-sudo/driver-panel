@@ -2,7 +2,7 @@
 
 An Android device utility UI based on the supplied `load-driver.html` design.
 
-This app requests normal Android runtime permissions, reports basic device information, and checks whether common root indicators are present. It does not execute shell commands, load kernel drivers, or request root privileges.
+The app bundles kernel-matched `paradise` driver scripts for 5.10, 5.15, 6.1, 6.6, and 6.12 kernels. Loading requires an already-rooted device and an explicit tap on **LOAD MATCHED DRIVER**. The app verifies the module through `/proc/modules`; it does not reboot or issue reboot commands.
 
 ## Build
 

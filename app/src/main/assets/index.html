@@ -34,15 +34,15 @@ button:focus-visible{outline:3px solid var(--cy)}
 <main>
 <header>
 <img class="logo" src="brand.jpg" alt="2X DRIVER logo">
-<div><h1>2X DRIVER</h1><small>Safe demo · No system changes</small></div>
+<div><h1>2X DRIVER</h1><small>Matched kernel driver loader</small></div>
 </header>
 <section>
-<div class="row"><h2>Device Overview</h2><span class="tag"><i class="dot"></i>DEMO</span></div>
+<div class="row"><h2>Device Overview</h2><span class="tag"><i class="dot"></i>LIVE</span></div>
 <div class="two">
 <div class="box"><b>Android</b><small>App environment</small></div>
 <div class="box"><b id="ver">Unknown</b><small>Android version</small></div>
 </div>
-<div class="box"><small>DRIVER ACCESS</small><b style="color:var(--cy)">Disabled in this demo</b></div>
+<div class="box"><small>DRIVER ACCESS</small><b style="color:var(--cy)">Root shell required</b></div>
 </section>
 <section>
 <h2>Device Permissions</h2>
@@ -60,6 +60,12 @@ button:focus-visible{outline:3px solid var(--cy)}
 <div class="box"><b id="sdk">Unknown</b><small>SDK level</small></div>
 </div>
 <div class="box"><small>ROOT STATE</small><b id="root-state" style="color:var(--cy)">Checking...</b></div>
+</section>
+<section>
+<h2>Driver Loader</h2>
+<div class="box"><small>KERNEL RELEASE</small><b id="kernel" style="color:var(--cy)">Checking...</b></div>
+<button class="blue" id="load-driver">⚡ LOAD MATCHED DRIVER</button>
+<div class="box"><small>MODULE STATUS</small><b id="module-status" style="color:var(--cy)">Checking...</b></div>
 </section>
 <section>
 <div class="row"><h2>Terminal</h2><button id="clear">CLEAR</button></div>
@@ -86,9 +92,31 @@ function refresh(){
   document.getElementById('android').textContent='Android '+device.android;
   document.getElementById('sdk').textContent=device.sdk;
   document.getElementById('root-state').textContent=device.rooted?'Root indicators found':'No root indicators found';
+  refreshDriverStatus();
+}
+function refreshDriverStatus(){
+  if(!window.AndroidBridge)return;
+  const status=JSON.parse(AndroidBridge.getDriverStatus());
+  document.getElementById('kernel').textContent=status.kernel;
+  document.getElementById('module-status').textContent=status.loaded?'ACTIVE':'NOT LOADED';
 }
 document.getElementById('request-permissions').addEventListener('click',()=>{
   if(window.AndroidBridge)AndroidBridge.requestAllPermissions();
+});
+document.getElementById('load-driver').addEventListener('click',()=>{
+  if(!window.AndroidBridge){
+    log.textContent='[*] Android bridge unavailable';
+    return;
+  }
+  log.textContent='[*] Requesting root shell and loading matched driver...';
+  const status=JSON.parse(AndroidBridge.loadDriver());
+  if(status.error){
+    log.textContent='[*] '+status.error;
+  }else{
+    log.textContent='[*] Script matched: '+status.match+'\n'+
+      (status.output||('[*] Exit code: '+status.exitCode));
+  }
+  refreshDriverStatus();
 });
 document.getElementById('clear').addEventListener('click',()=>{log.textContent=''});
 window.updatePermissionStatus=updatePermissionStatus;
